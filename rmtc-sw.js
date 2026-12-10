@@ -5,17 +5,20 @@
     let data;
     try { data=event.data?.json(); } catch {}
     if (!data) return;
-    event.waitUntil(self.registration.showNotification(data.test?"RMTC｜テスト通知":data.kind==="board"?"RMTC｜掲示板のお知らせ":"RMTC｜新しい練習",{
+    event.waitUntil(self.registration.showNotification(data.test?"RMTC｜テスト通知":({board:"RMTC｜掲示板のお知らせ",ranking:"RMTC｜ランキング戦",poke:"RMTC｜つつかれました"})[data.kind]||"RMTC｜新しい練習",{
       body:data.body,tag:(data.kind||"practice")+"-"+data.id,data:{id:data.id,fromPages:data.fromPages,test:data.test,kind:data.kind}
     }));
   });
   self.addEventListener("notificationclick",event=>{
     event.notification.close();
     const {id,fromPages,test,kind}=event.notification.data || {};
-    const board=kind==="board";
-    const target=new URL(fromPages||test?"./":board?"team":"attendance/",self.registration.scope);
-    if (fromPages && !test) target.searchParams.set("screen",board?"/team":"/attendance/");
-    if (id && !test) target.searchParams.set(board?"board":"practice",id);
+    const team=["board","poke","ranking"].includes(kind);
+    const target=new URL(fromPages||test?"./":team?"team":"attendance/",self.registration.scope);
+    if (fromPages && !test) target.searchParams.set("screen",team?"/team":"/attendance/");
+    if (id && !test && kind==="board") target.searchParams.set("board",id);
+    if (kind==="ranking") target.searchParams.set("tab","ranking");
+    if (kind==="poke") target.searchParams.set("tab","members");
+    if (id && !test && !team) target.searchParams.set("practice",id);
     event.waitUntil(clients.openWindow(target.href));
   });
 })();
