@@ -5,7 +5,7 @@
     let data;
     try { data=event.data?.json(); } catch {}
     if (!data) return;
-    event.waitUntil(self.registration.showNotification(data.test?"RMTC｜テスト通知":({board:"RMTC｜掲示板のお知らせ",ranking:"RMTC｜ランキング戦",poke:"RMTC｜つつかれました"})[data.kind]||"RMTC｜新しい練習",{
+    event.waitUntil(self.registration.showNotification(data.test?"RMTC｜テスト通知":({"practice-change":"RMTC｜練習予定の変更","practice-cancel":"RMTC｜練習予定の取り消し",board:"RMTC｜掲示板のお知らせ",ranking:"RMTC｜ランキング戦",poke:"RMTC｜つつかれました"})[data.kind]||"RMTC｜新しい練習",{
       body:data.body,tag:(data.kind||"practice")+"-"+data.id,data:{id:data.id,fromPages:data.fromPages,test:data.test,kind:data.kind}
     }));
   });
@@ -18,7 +18,7 @@
     if (id && !test && kind==="board") target.searchParams.set("board",id);
     if (kind==="ranking") target.searchParams.set("tab","ranking");
     if (kind==="poke") target.searchParams.set("tab","members");
-    if (id && !test && !team) target.searchParams.set("practice",id);
+    if (id && !test && !team && kind!=="practice-cancel") target.searchParams.set("practice",id);
     event.waitUntil(clients.openWindow(target.href));
   });
 })();
